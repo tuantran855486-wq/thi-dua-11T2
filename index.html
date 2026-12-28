@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TỔNG ĐIỂM TỔ LỚP 11T2</title>
+<meta name="claude:search" content="Bản chạy thử web quản lý thi đua 4 tổ lớp 11T2 theo tuần. Xem thẻ điểm, nhập báo cáo vi phạm, duyệt và khóa báo cáo.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f0;--card:#fff;--ink:#14261f;--mute:#53675e;--board:#1f5c46;--on:#fff;--chalk:#ffd84d;--line:#cfdcd5;--bad:#b3362b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1a16;--card:#182721;--ink:#e8f1ec;--mute:#9db3a9;--board:#2a7359;--line:#2f463c;--bad:#ff8a7d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a16;--card:#182721;--ink:#e8f1ec;--mute:#9db3a9;--board:#2a7359;--line:#2f463c;--bad:#ff8a7d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+header{background:var(--board);color:var(--on);padding:18px 16px;border-bottom:5px solid var(--chalk)}
+h1{margin:0;font-size:1.35rem;font-weight:800}main{max-width:900px;margin:auto;padding:14px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;min-height:46px}
+button{font-weight:600;cursor:pointer}button.main{background:var(--board);color:var(--on);border:0}button[aria-pressed=true]{background:var(--chalk);color:#14261f}
+.row{display:flex;gap:8px;margin:8px 0}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:4px}
+h2{margin:0 0 6px;font-size:1.15rem}.score{font-size:2rem;font-weight:800}ol{padding-left:20px;margin:6px 0}
+.mute{color:var(--mute);font-size:.9rem}.warn{border-left:5px solid var(--chalk);padding:8px 12px;background:var(--card);font-size:.9rem}
+label{display:block;margin-top:12px;font-weight:600}.bad{color:var(--bad)}img{max-width:100%;border-radius:10px}
+#msg{position:sticky;bottom:env(safe-area-inset-bottom,0);background:var(--chalk);color:#14261f;padding:12px;text-align:center;font-weight:600}#msg:empty{display:none}
+
+/* giao diện mới: bảng xanh, phấn vàng, mỗi tổ một màu */
+header{padding:22px 16px 20px;border-radius:0 0 24px 24px;text-align:center;box-shadow:inset 0 0 40px #0004}
+h1{font-size:1.45rem;text-wrap:balance}#wk{display:inline-block;margin-top:8px;padding:3px 14px;border-radius:99px;background:var(--chalk);color:#14261f;font-weight:600;font-size:.9rem}
+main{padding-bottom:96px}.warn{border-radius:10px}
+.card{border-radius:18px;margin-bottom:8px}.t1{--c:#2f80c9}.t2{--c:#d1568a}.t3{--c:#d98a1f}.t4{--c:#7b5cc4}
+section.card{border-top:7px solid var(--c)}section.card h2{color:var(--c)}
+.score{font-size:2.3rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.badge{display:inline-block;margin:10px 0 4px;padding:4px 12px;border-radius:99px;font-weight:600;font-size:.88rem;background:var(--s,#8884);color:#14261f}
+ol li{margin-bottom:6px}
+#tabs{position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:5;justify-content:center}
+#tabs button{max-width:200px;border-radius:99px}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));border-radius:12px;z-index:6}
+.bar{display:grid;grid-template-columns:44px 1fr 56px;gap:8px;align-items:center;margin:8px 0}.bar i{display:block;height:14px;border-radius:99px;background:var(--c)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px;text-align:left}td input{min-width:96px}.duty th:first-child{position:sticky;left:0;background:var(--card);min-width:110px;max-width:130px}.duty th:first-child input{min-width:0;font-weight:600;padding:6px}#tabs button{font-size:.85rem;padding:8px 4px}
+button:active{transform:scale(.97)}:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+
+/* FIX: bảng lịch trực dễ đọc trên điện thoại */
+.duty{width:max-content;min-width:760px;table-layout:fixed}
+.duty th:first-child{width:155px;min-width:155px;max-width:155px;z-index:2}
+.duty tr:first-child th:first-child{z-index:3}
+.duty tr:first-child td{min-width:100px;width:100px;text-align:center;white-space:nowrap}
+.duty td{width:100px;min-width:100px;vertical-align:top;padding:7px}
+.duty td textarea{display:block;width:100%;min-width:86px;min-height:78px;height:auto;padding:8px;font-size:14px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere;resize:vertical;border-radius:8px}
+.duty td:not(:has(textarea)){white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;line-height:1.45;min-height:54px}
+.duty th{vertical-align:middle;overflow-wrap:anywhere;line-height:1.35}
+.duty .fixed-task-row th,.duty .fixed-task-row td{background:color-mix(in srgb,var(--chalk) 18%,var(--card));font-weight:700}
+.duty .fixed-task-row td{text-align:center;vertical-align:middle;white-space:normal;overflow-wrap:anywhere}
+.scroll{max-width:100%;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+@media(max-width:600px){
+  .duty{min-width:755px}
+  .duty th:first-child{width:145px;min-width:145px;max-width:145px}
+  .duty tr:first-child td,.duty td{width:102px;min-width:102px}
+  .duty td textarea{min-height:84px;font-size:14px;padding:8px}
+  .duty th{font-size:13px}
+}
+
+/* FIX: ảnh tổng điểm tổ & khung phóng to */
+.photo-box{margin-top:6px;padding:12px;border:1.5px dashed var(--line);border-radius:12px;background:var(--bg)}
+.photo-box input[type=file]{padding:8px;font-size:.9rem;background:var(--card)}
+.photo-card{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.img-btn{display:block;width:100%;padding:0;margin:6px 0 4px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--bg);line-height:0}
+.score-img{display:block;width:100%;max-height:260px;object-fit:contain;border-radius:0;background:#fff}
+.photo-actions{display:flex;gap:8px;margin-top:8px}
+.photo-actions button{min-height:42px;font-size:.92rem}
+.btn-bad{color:var(--bad);border-color:color-mix(in srgb,var(--bad) 45%,var(--line))}
+#imgModal{position:fixed;inset:0;background:#000d;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(14px + env(safe-area-inset-bottom,0px))}
+#imgModal[hidden]{display:none}
+#imgModal .modal-scroll{max-width:100%;max-height:calc(100vh - 150px);overflow:auto;-webkit-overflow-scrolling:touch;border-radius:10px;background:#fff}
+#imgModal img{display:block;max-width:100%;max-height:calc(100vh - 150px);object-fit:contain;border-radius:0}
+#imgModal .cap{color:#fff;font-weight:600;text-align:center;font-size:.95rem}
+#imgModal .modal-bar{display:flex;gap:10px;width:100%;max-width:340px}
+#imgModal .modal-bar a,#imgModal .modal-bar button{flex:1;display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 14px;border-radius:10px;font-weight:600;text-decoration:none;border:0}
+#imgModal .modal-bar a{background:var(--card);color:var(--ink)}
+#imgModal .modal-bar button{background:var(--chalk);color:#14261f}
+
+/* FIX: nâng cấp hiển thị lịch trực tự động & phân biệt rõ tổ / vi phạm */
+.plan-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px;margin:10px 0}
+.stat{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:9px 11px;font-size:.86rem}
+.stat span{display:block;color:var(--mute);font-size:.8rem}
+.stat b{display:block;font-size:.98rem;margin-top:2px;color:var(--ink)}
+.err-box{border-left:5px solid var(--bad);background:color-mix(in srgb,var(--bad) 10%,var(--card));border-radius:10px;padding:10px 12px;font-size:.92rem;margin:8px 0}
+.info-box{border-left:5px solid var(--board);background:color-mix(in srgb,var(--board) 10%,var(--card));border-radius:10px;padding:10px 12px;font-size:.92rem;margin:8px 0}
+.warn{margin:8px 0}
+.legend{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 10px}
+.tag{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:99px;font-size:.76rem;font-weight:600;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+.tag-team{background:#d7f1e5;color:#124432;border:1px solid #9dd4bc}
+.tag-to{background:#fff0cc;color:#684300;border:1px solid #f0cb78}
+.tag-lop{background:#fde1df;color:#7a1f19;border:1px solid #efa9a3}
+.tag-other{background:#e7edea;color:#273b32;border:1px solid #c3d1ca}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .tag-team{background:#183f31;color:#a9ebd0;border-color:#2d6d54}:root:not([data-theme=light]) .tag-to{background:#4d370d;color:#ffd982;border-color:#7d5b1a}:root:not([data-theme=light]) .tag-lop{background:#4f1d1a;color:#ffb4ae;border-color:#823530}:root:not([data-theme=light]) .tag-other{background:#24352e;color:#d0dfd7;border-color:#3a5248}}
+:root[data-theme=dark] .tag-team{background:#183f31;color:#a9ebd0;border-color:#2d6d54}
+:root[data-theme=dark] .tag-to{background:#4d370d;color:#ffd982;border-color:#7d5b1a}
+:root[data-theme=dark] .tag-lop{background:#4f1d1a;color:#ffb4ae;border-color:#823530}
+:root[data-theme=dark] .tag-other{background:#24352e;color:#d0dfd7;border-color:#3a5248}
+.chip-list{display:flex;flex-direction:column;gap:5px}
+.chip-mini{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px}
+.day-box{border-top:1px solid var(--line);padding:10px 0}
+.day-box h3{margin:0 0 6px;font-size:1rem;color:var(--board)}
+.day-box ul{margin:4px 0 6px;padding-left:18px}
+.day-box li{margin-bottom:4px;font-size:.92rem}
+.day-grp{font-size:.82rem;font-weight:700;color:var(--mute);margin:6px 0 2px}
+.day-details{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.day-details summary{font-weight:700;cursor:pointer;padding:2px 0}
+.duty-empty{color:var(--mute);font-size:.85rem;text-align:center}
+.duty .chip-list .tag{width:100%;justify-content:flex-start;border-radius:8px;padding:4px 7px;font-size:.8rem}
+@media(max-width:600px){
+  .duty{min-width:840px}
+  .duty tr:first-child td,.duty td{width:116px;min-width:116px}
+  .plan-stats{grid-template-columns:1fr 1fr}
+}
+</style></head><body>
+<header><h1>TỔNG ĐIỂM TỔ LỚP 11T2</h1><div id="wk"></div></header>
+<main>
+<div class="row"><button id="prev" aria-label="Tuần trước" style="width:52px">‹</button><select id="week" aria-label="Chọn tuần"></select><button id="next" aria-label="Tuần sau" style="width:52px">›</button></div>
+<div class="row" id="tabs"></div><div id="view"></div>
+</main><div id="msg" role="status"></div><div id="imgModal" hidden role="dialog" aria-modal="true" aria-label="Xem ảnh tổng điểm tổ"><div class="cap" id="modalCap"></div><div class="modal-scroll"><img id="modalImg" alt="Ảnh tổng điểm tổ"></div><div class="modal-bar"><a id="modalDl" download="bang-diem-to.jpg">⬇️ Tải ảnh</a><button type="button" id="closeImg">✕ Đóng</button></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyAsD65V4v8Weyku6RE0L7IYxOdHl0pGojU",authDomain:"thi-dua-11t2.firebaseapp.com",projectId:"thi-dua-11t2",storageBucket:"thi-dua-11t2.firebasestorage.app",messagingSenderId:"718585919921",appId:"1:718585919921:web:651bd6ef70d8ae31b62590"});
+const auth=firebase.auth(),db=firebase.firestore(),$=s=>document.querySelector(s),T=[1,2,3,4],DAYS=[2,3,4,5,6,7];
+const TASKS=['Trực nhật ở lớp','Lau cửa sổ','Lau bảng (sạch)','Chăm sóc hoa Tết'];
+// Hàng cố định, không phụ thuộc lịch phân công tự động và không cho chỉnh sửa.
+const TET_PLANTS=['Tổ 1 và 2','Tổ 2 và 3','Tổ 3 và 4','Tổ 1 và 4','Tổ 2 và 4','Tổ 1 và 3'];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const safeImg=u=>/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(u||'')?u:'';
+const photoKb=u=>u?Math.max(1,Math.round(u.length/1024)):0;
+let photoBusy=false;
+async function compressPhoto(file){if(!file)return null;if(file.type&&!file.type.startsWith('image/'))throw new Error('badtype');const url=URL.createObjectURL(file);let img;try{img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=()=>no(new Error('decode'));i.src=url})}finally{URL.revokeObjectURL(url)}const iw=img.naturalWidth||img.width,ih=img.naturalHeight||img.height;if(!iw||!ih)throw new Error('decode');const MAX=550000,tries=[[1400,.8],[1200,.75],[1200,.62],[1000,.65],[1000,.52],[850,.55],[850,.42],[720,.42],[640,.35]],cv=document.createElement('canvas'),ctx=cv.getContext('2d');for(const[m,q]of tries){const k=Math.min(1,m/Math.max(iw,ih));cv.width=Math.max(1,Math.round(iw*k));cv.height=Math.max(1,Math.round(ih*k));ctx.fillStyle='#fff';ctx.fillRect(0,0,cv.width,cv.height);ctx.drawImage(img,0,0,cv.width,cv.height);const dataUrl=cv.toDataURL('image/jpeg',q);if(dataUrl.length<=MAX)return{dataUrl,kb:Math.max(1,Math.round(dataUrl.length/1024))}}throw new Error('toobig')}
+const openImg=(src,cap,name)=>{$('#modalImg').src=src;$('#modalCap').textContent=cap||'Ảnh tổng điểm tổ';$('#modalDl').href=src;$('#modalDl').download=name||'bang-diem-to.jpg';$('#imgModal').hidden=false};
+const closeImg=()=>{$('#imgModal').hidden=true;$('#modalImg').removeAttribute('src')};
+const ADMINS=['tuantran855486@gmail.com','huynhtrananhkhoi2024@gmail.com'];
+let cur=16,week=16,tab='cards',user=null,me=null,team=1,form=null,sc=null,vi=null,du=null,logs=[],subs=[],picked=false,admin=false,myTeam=0,pub=false,leaders={},dsubs=[],got={};
+const say=m=>{$('#msg').textContent=m;setTimeout(()=>$('#msg').textContent='',6000)};
+const fail=e=>say(e.code==='permission-denied'?'Chưa lưu được: có thể ai đó vừa sửa trước bạn, hoặc quy tắc Firebase chưa xuất bản.':'Lỗi: '+e.message);
+const W=()=>db.collection('weeks').doc(String(week)),num=r=>parseFloat(String(r.total).replace(',','.'))||0;
+const stamp=()=>({byName:me.displayName||me.email.split('@')[0],at:firebase.firestore.FieldValue.serverTimestamp()});
+const when=r=>esc(r.byName)+' · '+(r.at?r.at.toDate().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'vừa xong');
+const paint=()=>{if(tab==='login'||(tab==='form'&&form)||(tab==='duty'&&(edit||document.activeElement?.dataset.pday!==undefined))||document.activeElement?.dataset.r!==undefined)return;render()};
+/*PLAN*/
+const CORE_JOBS=['Trực nhật','Lau cửa sổ','Lau bảng (sạch)'];
+const BIG_JOB_ORDER=['Quét lớp','Quét hành lang trước + sau','Quét hành lang trước','Quét hành lang sau','Lau hành lang trước + sau','Lau hành lang trước','Lau hành lang sau','Lau bảng + giặt khăn + tưới cây'];
+const norm=s=>String(s||'').normalize('NFC').trim().replace(/\s+/g,' ').toLowerCase();
+const isLop=x=>x.lop===true||x.lop==='true'||norm(x.what).includes('trừ điểm lớp');
+const isTeam=w=>/^Tổ [1-4]/.test(String(w||'').trim());
+const val=s=>{s=String(s??'').trim().replace(',','.');return s?Number(s):NaN};
+const kindOf=e=>e?.kind||(isTeam(e?.who)?'Lịch tổ':'');
+const kindTag=k=>k==='Lịch tổ'?'tag-team':k==='Trừ điểm tổ'?'tag-to':k==='Trừ điểm lớp'?'tag-lop':'tag-other';
+const kindIcon=k=>k==='Lịch tổ'?'👥':k==='Trừ điểm tổ'?'🟠':k==='Trừ điểm lớp'?'🔴':'🧍';
+const kindLabel=k=>k==='Lịch tổ'?'Lịch tổ':k==='Trừ điểm tổ'?'Trừ điểm tổ':k==='Trừ điểm lớp'?'Trừ điểm lớp':(k||'Khác');
+
+function check(sc,vi){
+  const A=[1,2,3,4];
+  const miss=A.filter(t=>!sc?.[t]);
+  if(miss.length)return{err:'Chưa hoàn thành nhập điểm: Tổ '+miss.join(', ')};
+  const bad=A.filter(t=>!Number.isFinite(val(sc[t].total)));
+  if(bad.length)return{err:'Tổng điểm chưa hợp lệ hoặc đang trống: Tổ '+bad.join(', ')};
+  const to=new Map(),lop=new Map(),names={},warn=[];
+  let toRaw=0,lopRaw=0,emptyWhat=0;
+  for(const t of A){
+    for(const x of vi?.[t]?.v||[]){
+      const n=norm(x?.name),tm=+x?.team;
+      if(!n||!A.includes(tm))return{err:`Tổ ${t} có dòng vi phạm thiếu tên học sinh hoặc chưa chọn tổ`};
+      const isL=isLop(x);
+      if(!isL&&!norm(x?.what))emptyWhat++;
+      const k=n+'|'+tm,rec={k,team:tm,label:`${String(x.name).trim()} (T${tm})`};
+      if(isL){lopRaw++;if(!lop.has(k))lop.set(k,rec)}
+      else{toRaw++;if(!to.has(k))to.set(k,rec)}
+      (names[n]??=new Set).add(tm);
+    }
+  }
+  for(const n in names)if(names[n].size>1){
+    const ts=[...names[n]].sort((a,b)=>a-b).map(t=>'Tổ '+t).join(', ');
+    warn.push(`Tên "${n}" xuất hiện ở nhiều tổ (${ts}), đang tính là các học sinh khác nhau`);
+  }
+  const badAvg=A.filter(t=>!Number.isFinite(val(sc[t].avg)));
+  if(badAvg.length)warn.push('Điểm trung bình chưa hợp lệ ở Tổ '+badAvg.join(', ')+' (đang tạm tính bằng 0 khi phá hòa)');
+  if(emptyWhat)warn.push(`Có ${emptyWhat} dòng vi phạm chưa ghi nội dung lý do (vẫn tính là trừ điểm tổ)`);
+  const toDup=toRaw-to.size,lopDup=lopRaw-lop.size;
+  if(toDup>0)warn.push(`Đã gộp ${toDup} lượt vi phạm trùng tên ở nhóm Trừ điểm tổ (mỗi học sinh chỉ tính 1 lần)`);
+  if(lopDup>0)warn.push(`Đã gộp ${lopDup} lượt vi phạm trùng tên ở nhóm Trừ điểm lớp (mỗi học sinh chỉ tính 1 lần)`);
+  if(new Set(A.map(t=>val(sc[t].total))).size<4)warn.push('Có tổ bằng tổng điểm: xếp hạng theo điểm trung bình rồi số tổ');
+  const avgNum=t=>{const v=val(sc[t].avg);return Number.isFinite(v)?v:0};
+  const rank=[...A].sort((a,b)=>val(sc[b].total)-val(sc[a].total)||avgNum(b)-avgNum(a)||a-b);
+  const overlap=[...to.values()].filter(p=>lop.has(p.k)).map(p=>p.label);
+  return{to:[...to.values()],lop:[...lop.values()],rank,warn,overlap,toRaw,lopRaw};
+}
+
+function makePlan({to,lop,rank,warn,overlap=[]}){
+  const days=[0,1,2,3,4,5].map(()=>[]),W=[...warn],own={},cntLop={},cntTo={},on={};
+  const bigLop=lop.length>=5,bigTo=!bigLop&&to.length>=5,big=bigLop||bigTo;
+  const bigBy=bigLop?'lop':bigTo?'to':'';
+  const thuKind=bigLop?'Trừ điểm lớp':bigTo?'Trừ điểm tổ':'';
+  /* [ngày trực nhật, ngày lau cửa sổ] theo hạng; 0 = Thứ 2, 3 = Thứ 5, 5 = Thứ 7 */
+  (big?[[[],[]],[[2],[4]],[[1,5],[]],[[0,4],[1]]]:[[[4],[]],[[5],[4]],[[1,3],[]],[[0,2],[1]]]).forEach(([a,b],i)=>{
+    const t=rank[i],who=`Tổ ${t} (hạng ${i+1})`;
+    own[t]=[...a,...b];
+    a.forEach(d=>days[d].push({who,job:'Trực nhật',kind:'Lịch tổ'}));
+    b.forEach(d=>days[d].push({who,job:'Lau cửa sổ',kind:'Lịch tổ'}));
+  });
+  const inTo=new Set(to.map(p=>p.k)),inLop=new Set(lop.map(p=>p.k));
+  const add=(d,p,job,kind)=>{
+    const key=p.k+'|'+d;
+    (on[key]??=[]).push(kind);
+    days[d].push({who:p.label,job,kind});
+    if(kind==='Trừ điểm lớp')cntLop[p.k]=(cntLop[p.k]||0)+1;
+    if(kind==='Trừ điểm tổ')cntTo[p.k]=(cntTo[p.k]||0)+1;
+  };
+  const assignBigThu=(group,kind,otherSet)=>{
+    const n=group.length;
+    const S=n===5
+      ?['Quét lớp','Quét lớp','Quét hành lang trước + sau','Lau hành lang trước + sau','Lau bảng + giặt khăn + tưới cây']
+      :n===6
+      ?['Quét lớp','Quét lớp','Quét hành lang trước + sau','Lau hành lang trước','Lau hành lang sau','Lau bảng + giặt khăn + tưới cây']
+      :['Quét lớp','Quét lớp','Quét hành lang trước','Quét hành lang sau','Lau hành lang trước','Lau hành lang sau','Lau bảng + giặt khăn + tưới cây'];
+    const L=[...group].sort((a,b)=>(otherSet.has(a.k)?1:0)-(otherSet.has(b.k)?1:0));
+    if(L.length>=S.length){
+      const ovIdx=L.findIndex(p=>otherSet.has(p.k)),z=S.length-1;
+      if(ovIdx>=0&&ovIdx!==z)[L[ovIdx],L[z]]=[L[z],L[ovIdx]];
+    }
+    L.forEach((p,j)=>add(3,p,S[j%S.length],kind));
+  };
+  const assignToOneDay=(avoidSet,avoidThu)=>{
+    if(!to.length)return;
+    const used=[0,0,0,0,0,0];
+    /* Ưu tiên T2, T4, T6, T3, T7, T5 (nếu có tổng vệ sinh T5 thì đẩy T5 xuống cuối) */
+    const dayOrder=avoidThu?[0,2,4,1,5,3]:[0,2,4,1,3,5];
+    [...to].sort((a,b)=>(avoidSet.has(b.k)?1:0)-(avoidSet.has(a.k)?1:0)).forEach(p=>{
+      const cost=d=>(avoidThu&&d===3&&avoidSet.has(p.k)?1e6:0)+(on[p.k+'|'+d]?1e9:0)+used[d]*1000+(avoidThu&&d===3?50:0)+(own[p.team].includes(d)?10:0)+dayOrder.indexOf(d)*0.1;
+      const d=[...dayOrder].sort((a,b)=>cost(a)-cost(b))[0];
+      used[d]++;
+      add(d,p,'Lau bảng (sạch)','Trừ điểm tổ');
+    });
+  };
+  const assignLopAllWeek=(avoidSet,avoidThu)=>{
+    if(!lop.length)return;
+    const slots=[0,1,2,3,4,5];
+    for(let i=6;i<lop.length;i++)slots.push(i%6);
+    for(const d of slots){
+      const free=lop.filter(p=>!on[p.k+'|'+d]);
+      const pool=free.length?free:lop;
+      const cost=p=>(on[p.k+'|'+d]?1e9:0)+(avoidThu&&d===3&&avoidSet.has(p.k)?1e6:0)+(cntLop[p.k]||0)*100+(avoidSet.has(p.k)?10:0)+(own[p.team].includes(d)?1:0);
+      const chosen=[...pool].sort((a,b)=>cost(a)-cost(b))[0];
+      add(d,chosen,'Lau bảng (sạch)','Trừ điểm lớp');
+    }
+    lop.filter(p=>!cntLop[p.k]).forEach(p=>{
+      const bestD=[0,1,2,3,4,5].sort((a,b)=>(on[p.k+'|'+a]?100:0)-(on[p.k+'|'+b]?100:0)||days[a].filter(e=>e.kind==='Trừ điểm lớp').length-days[b].filter(e=>e.kind==='Trừ điểm lớp').length)[0];
+      add(bestD,p,'Lau bảng (sạch)','Trừ điểm lớp');
+    });
+  };
+
+  if(bigLop){
+    /* >= 5 HS trừ điểm lớp: ưu tiên gom nhóm lớp vào tổng vệ sinh Thứ 5; nhóm tổ (dù <5 hay >=5) vẫn mỗi người lau bảng 1 ngày */
+    assignBigThu(lop,'Trừ điểm lớp',inTo);
+    assignToOneDay(inLop,true);
+  }else if(bigTo){
+    /* < 5 HS trừ điểm lớp và >= 5 HS trừ điểm tổ: nhóm tổ trực tổng vệ sinh Thứ 5; nhóm lớp vẫn lau bảng luân phiên cả tuần */
+    assignBigThu(to,'Trừ điểm tổ',inLop);
+    assignLopAllWeek(inTo,true);
+  }else{
+    /* Cả 2 nhóm đều < 5 HS: nhóm tổ mỗi người lau bảng 1 ngày; nhóm lớp lau bảng luân phiên T2 → T7 */
+    assignToOneDay(inLop,false);
+    assignLopAllWeek(inTo,false);
+  }
+
+  /* Kiểm tra xung đột & rà soát công việc tổng vệ sinh */
+  const collided=new Set();
+  days.forEach((l,d)=>{
+    const byWho=new Map();
+    l.forEach(e=>{
+      const k=kindOf(e);
+      if(k==='Trừ điểm tổ'||k==='Trừ điểm lớp'){
+        if(!byWho.has(e.who))byWho.set(e.who,[]);
+        byWho.get(e.who).push(k);
+      }
+    });
+    byWho.forEach((ks,who)=>{
+      if(ks.length>1){
+        collided.add(who);
+        W.push(`${who} bị trùng ${ks.length} nhiệm vụ (${ks.join(' + ')}) vào Thứ ${d+2} do không thể tách thêm ngày (vẫn giữ đủ nghĩa vụ), cần quản lý xem lại`);
+      }
+    });
+  });
+  const missingJobs=[];
+  if(big){
+    const thuJobs=days[3].filter(e=>kindOf(e)===thuKind).map(e=>e.job);
+    const has=sub=>thuJobs.some(j=>j.includes(sub));
+    if(!has('Quét lớp'))missingJobs.push('Quét lớp');
+    if(!has('Quét hành lang'))missingJobs.push('Quét hành lang trước / sau');
+    if(!has('Lau hành lang'))missingJobs.push('Lau hành lang trước / sau');
+    if(!has('Lau bảng'))missingJobs.push('Lau bảng + giặt khăn + tưới cây');
+    if(missingJobs.length)W.push('Công việc Thứ 5 chưa có người phụ trách: '+missingJobs.join(', '));
+  }
+  const separated=overlap.filter(w=>!collided.has(w));
+  if(separated.length)W.push(`Đã xử lý không trùng ngày cho học sinh thuộc cả 2 nhóm: ${separated.join(', ')}`);
+  if(bigLop&&to.length>=5)W.push(`Do đã có ${lop.length} HS trừ điểm lớp trực tổng vệ sinh Thứ 5, nên ${to.length} HS trừ điểm tổ được ưu tiên mỗi người lau bảng 1 ngày trong tuần`);
+  return{days,warn:W,nTo:to.length,nLop:lop.length,rank,mode:big?'big':'normal',bigBy,overlap,missingJobs};
+}
+/*END*/
+
+let plan=null,asking='',askSig='',edit=null,base=0,openDay=0;
+const sig=()=>JSON.stringify(T.map(t=>[sc?.[t]?.total,sc?.[t]?.avg,vi?.[t]?.v]));
+const orderedJobs=st=>{
+  const present=[...new Set((st?.days||[]).flat().map(e=>e.job).filter(Boolean))];
+  const head=[...CORE_JOBS,...BIG_JOB_ORDER.filter(j=>present.includes(j))];
+  const tail=present.filter(j=>!head.includes(j));
+  return[...head,...tail];
+};
+const auditViolations=days=>{
+  const byTo=new Map(),byLop=new Map();
+  days.forEach((l,d)=>l.forEach(e=>{
+    const k=kindOf(e),rec={d:d+2,job:e.job||''};
+    if(k==='Trừ điểm tổ'){if(!byTo.has(e.who))byTo.set(e.who,[]);byTo.get(e.who).push(rec)}
+    if(k==='Trừ điểm lớp'){if(!byLop.has(e.who))byLop.set(e.who,[]);byLop.get(e.who).push(rec)}
+  }));
+  return{byTo,byLop};
+};
+const fmtAssign=ds=>ds.map(x=>`T${x.d}${x.job&&x.job!=='Lau bảng (sạch)'?' – '+esc(x.job):''}`).join(', ');
+const statsListHtml=days=>{
+  const{byTo,byLop}=auditViolations(days);
+  if(!byTo.size&&!byLop.size)return '<p class="mute">Không có học sinh vi phạm nào trong tuần này.</p>';
+  let h='';
+  if(byTo.size)h+=`<p class="day-grp">🟠 Vi phạm trừ điểm tổ (${byTo.size} HS)</p><ul>`+[...byTo.entries()].map(([w,ds])=>`<li><b>${esc(w)}</b>: ${ds.length} ngày (${fmtAssign(ds)})</li>`).join('')+'</ul>';
+  if(byLop.size)h+=`<p class="day-grp">🔴 Vi phạm trừ điểm lớp (${byLop.size} HS)</p><ul>`+[...byLop.entries()].map(([w,ds])=>`<li><b>${esc(w)}</b>: ${ds.length} ngày (${fmtAssign(ds)})</li>`).join('')+'</ul>';
+  return h;
+};
+const dayList=days=>days.map((l,d)=>{
+  const teams=l.filter(e=>kindOf(e)==='Lịch tổ');
+  const viols=l.filter(e=>kindOf(e)!=='Lịch tổ');
+  return `<div class="day-box"><h3>Thứ ${d+2}</h3>`+
+    `<p class="day-grp">👥 Lịch trực của tổ</p>${teams.length?'<ul>'+teams.map(e=>`<li><span class="tag tag-team">Lịch tổ</span> <b>${esc(e.who)}</b>: ${esc(e.job)}</li>`).join('')+'</ul>':'<p class="mute" style="margin:2px 0">Không có tổ trực</p>'}`+
+    `<p class="day-grp">🧍 Học sinh vi phạm</p>${viols.length?'<ul>'+viols.map(e=>{const k=kindOf(e);return`<li><span class="tag ${kindTag(k)}">${kindIcon(k)} ${esc(kindLabel(k))}</span> <b>${esc(e.who)}</b>: ${esc(e.job)}</li>`}).join('')+'</ul>':'<p class="mute" style="margin:2px 0">Không có học sinh vi phạm</p>'}`+
+  `</div>`;
+}).join('');
+const planStatsHtml=(st,rankOverride)=>{
+  const bigBy=st.bigBy||(st.mode==='big'?(st.nLop>=5?'lop':'to'):'');
+  const modeLabel=bigBy==='lop'?'Tổng vệ sinh T5 (Lớp ≥5)':bigBy==='to'?'Tổng vệ sinh T5 (Tổ ≥5)':'Lịch thường (<5/nhóm)';
+  const rk=rankOverride||st.rank;
+  return `<div class="plan-stats">`+
+    `<div class="stat"><span>Tuần áp dụng</span><b>Tuần ${week}</b></div>`+
+    `<div class="stat"><span>Trừ điểm tổ</span><b>${st.nTo} học sinh</b></div>`+
+    `<div class="stat"><span>Trừ điểm lớp</span><b>${st.nLop} học sinh</b></div>`+
+    `<div class="stat"><span>Chế độ trực</span><b>${modeLabel}</b></div>`+
+    (rk?.length?`<div class="stat" style="grid-column:1/-1"><span>Thứ hạng 4 tổ</span><b>${rk.map((t,i)=>`Hạng ${i+1}: Tổ ${t}`).join(' · ')}</b></div>`:'')+
+  `</div>`;
+};
+const recomputeManualWarns=days=>{
+  const W=[];
+  days.forEach((l,d)=>{
+    const byWho=new Map();
+    l.forEach(e=>{
+      const k=kindOf(e);
+      if(k==='Trừ điểm tổ'||k==='Trừ điểm lớp'){
+        if(!byWho.has(e.who))byWho.set(e.who,[]);
+        byWho.get(e.who).push(k);
+      }
+    });
+    byWho.forEach((ks,who)=>{
+      if(ks.length>1)W.push(`${who} có ${ks.length} nhiệm vụ (${ks.join(' + ')}) Thứ ${d+2}`);
+    });
+  });
+  return W;
+};
+function genBox(st){
+  if(week>cur)return `<p class="mute">Tuần ${week} chưa bắt đầu nên chưa thể tạo lịch trực (chỉ tạo cho tuần hiện tại hoặc tuần đã qua).</p>`;
+  if(!T.every(t=>got['s'+t]&&got['v'+t]))return '<p class="mute">Đang tải dữ liệu thi đua 4 tổ…</p>';
+  if(!asking){
+    const stale=st&&st.sig!==sig()?'<p class="warn">⚠️ Dữ liệu điểm hoặc vi phạm đã thay đổi sau khi tạo lịch. Hệ thống <b>không tự động tạo lại</b> — bấm nút bên dưới khi bạn muốn cập nhật.</p>':'';
+    return stale+`${st?'<button id="edit">✏️ CHỈNH SỬA LỊCH</button><p></p>':''}<button id="gen" class="main">TẠO LỊCH TRỰC</button>${plan?.manual?'<p></p><button id="restore">↩️ KHÔI PHỤC LỊCH TỰ ĐỘNG</button>':''}`;
+  }
+  const c=check(sc,vi);
+  if(c.err)return `<div class="err-box">⚠️ ${esc(c.err)}.<br>Không thể tạo lịch mới — lịch cũ vẫn được giữ nguyên.</div><button id="no">Đóng</button>`;
+  const p=makePlan(c);
+  return `<div class="info-box"><b>📋 Xác nhận ${asking==='restore'?'khôi phục lịch tự động':'tạo lịch trực mới'} · Tuần ${week}</b>`+
+    `${plan?.manual?'<br><span class="bad"><b>Lưu ý:</b> Lịch hiện tại đã chỉnh sửa thủ công và sẽ bị thay thế khi bạn xác nhận.</span>':''}`+
+    `<br>Lưu xong, tất cả người có quyền xem sẽ thấy ngay (kể cả khi điểm đang ẩn).</div>`+
+    planStatsHtml(p,c.rank)+
+    p.warn.map(w=>`<p class="warn">⚠️ ${esc(w)}</p>`).join('')+
+    `<details class="day-details" open><summary>📅 Xem trước lịch Thứ 2 → Thứ 7</summary>${dayList(p.days)}</details>`+
+    `<details class="day-details"><summary>📊 Kiểm tra số ngày trực của từng học sinh</summary>${statsListHtml(p.days)}</details>`+
+    `<p></p><button id="ok" class="main">✅ Xác nhận lưu lịch này</button><p></p><button id="no">Hủy</button>`;
+}
+function editHtml(){
+  const opts=a=>[...new Set(a)].map(x=>`<option value="${esc(x)}">`).join('');
+  const kindOpts=['Lịch tổ','Trừ điểm tổ','Trừ điểm lớp','Thêm tay'];
+  return `<datalist id="ns">${opts([...T.flatMap(t=>(vi?.[t]?.v||[]).map(x=>`${String(x.name||'').trim()} (T${x.team})`)),...T.map(t=>'Tổ '+t)])}</datalist>`+
+    `<datalist id="js">${opts(['Trực nhật','Lau cửa sổ','Lau bảng (sạch)',...BIG_JOB_ORDER])}</datalist>`+
+    edit.map((l,d)=>`<p></p><button data-day="${d}" aria-pressed="${d===openDay}">✏️ Thứ ${d+2} (${l.length})</button>`+(d!==openDay?'':l.map((e,i)=>`<div class="card">`+
+      `<input list="ns" data-e="${i}" data-k="who" placeholder="Học sinh hoặc tổ" value="${esc(e.who)}">`+
+      `<input list="js" data-e="${i}" data-k="job" placeholder="Công việc" value="${esc(e.job)}">`+
+      `<label>Loại nhiệm vụ<select data-e="${i}" data-k="kind">${kindOpts.map(k=>`<option value="${esc(k)}" ${kindOf(e)===k?'selected':''}>${esc(k)}</option>`).join('')}</select></label>`+
+      `<label>Ngày trực<select data-e="${i}" data-k="day">${DAYS.map((n,j)=>`<option value="${j}" ${j===d?'selected':''}>Thứ ${n}</option>`).join('')}</select></label>`+
+      `<button data-rm="${i}" class="btn-bad">🗑️ Xóa</button></div>`).join('')+'<p></p><button id="more">+ Thêm người / nhiệm vụ</button>')).join('')+
+    '<p></p><button id="save" class="main">💾 LƯU THAY ĐỔI</button><p></p><button id="cancel">HỦY CHỈNH SỬA</button>';
+}
+function planHtml(){
+  const st=plan?.json?JSON.parse(plan.json):null;
+  let h=`<div class="card"><h2>📅 Lịch trực tự động · Tuần ${week}</h2>`;
+  if(edit)return h+'<p class="mute">Đang chỉnh sửa thủ công (chưa lưu). Xóa chữ trong ô để hiện gợi ý.</p>'+editHtml()+'</div>';
+  if(st){
+    const badge=plan.manual?'✏️ Đã chỉnh sửa thủ công':'✅ Đã tạo tự động';
+    h+=`<div class="info-box"><b>${badge}</b>`+
+      (plan.autoAt?`<br>Tạo tự động lần cuối: ${when({byName:plan.autoBy||'quản lý',at:plan.autoAt})}`:'')+
+      (plan.manual&&plan.at?`<br>Chỉnh sửa thủ công gần nhất: ${when(plan)}`:(!plan.autoAt&&plan.at?`<br>Cập nhật gần nhất: ${when(plan)}`:''))+
+    `</div>`+planStatsHtml(st)+
+    (st.warn||[]).map(w=>`<p class="warn">⚠️ ${esc(w)}</p>`).join('')+
+    `<p class="mute">Lịch phân công hiển thị chi tiết bên dưới (phân biệt rõ lịch của tổ và học sinh vi phạm).</p>`;
+  }else{
+    h+=`<p class="warn">⏳ Chưa tạo lịch tự động cho Tuần ${week}. Quản lý hãy kiểm tra đủ điểm 4 tổ rồi nhấn <b>TẠO LỊCH TRỰC</b>.</p>`;
+  }
+  if(admin)h+=genBox(st)+`<h2>🕘 Lịch sử chỉnh sửa lịch</h2>${logs.filter(x=>x.t?.startsWith('Lịch trực')).map(x=>`<p><span class="mute">${when(x)}</span><br>${esc(x.t)}</p>`).join('')||'<p class="mute">Chưa có</p>'}`;
+  return h+'</div>';
+}
+async function savePlan(data,note){
+  if(!navigator.onLine)throw new Error('off');
+  const ref=W().collection('meta').doc('plan'),lg=W().collection('log').doc();
+  await db.runTransaction(async x=>{
+    const old=(await x.get(ref)).data()||{};
+    if((old.rev||0)!==base)throw new Error('ver');
+    x.set(ref,{...old,...data,rev:base+1,...stamp()});
+    x.set(lg,{t:note.slice(0,3900),...stamp()});
+  });
+}
+const planFailMsg=x=>x.message==='off'?'Mất kết nối mạng: chưa lưu được lịch mới, lịch cũ vẫn được giữ nguyên.':x.message==='ver'?'Lịch vừa được sửa ở thiết bị khác. Hãy hủy rồi mở lại để xem bản mới nhất.':x.code==='permission-denied'?'Không có quyền lưu lịch (kiểm tra tài khoản quản lý hoặc Quy tắc Firebase). Lịch cũ vẫn được giữ nguyên.':`Chưa lưu được lịch lên Firebase (${x.message||x.code||'lỗi mạng'}). Lịch cũ vẫn được giữ nguyên.`;
+async function planClick(b){
+  const d=b.dataset,k=b.id;
+  if(k==='gen'||k==='restore'){asking=k;askSig=sig();base=plan?.rev||0}
+  else if(k==='no'){asking='';askSig=''}
+  else if(k==='edit'){edit=JSON.parse(plan.json).days.map(l=>l.map(e=>({...e,kind:kindOf(e)})));base=plan.rev||0;openDay=0}
+  else if(k==='cancel')edit=null;
+  else if(d.day!==undefined)openDay=+d.day;
+  else if(k==='more')edit[openDay].push({who:'',job:'',kind:'Thêm tay'});
+  else if(d.rm!==undefined)edit[openDay].splice(+d.rm,1);
+  else if((k==='ok'||k==='save')&&admin){
+    let data,note;
+    if(k==='ok'){
+      const c=check(sc,vi);
+      if(c.err||week>cur)return render();
+      if(askSig&&sig()!==askSig){askSig=sig();render();return say('Dữ liệu vừa thay đổi trong lúc xem trước. Hãy kiểm tra lại rồi bấm xác nhận!')}
+      const p=makePlan(c),s=stamp();
+      data={json:JSON.stringify({...p,sig:sig()}),manual:false,autoBy:s.byName,autoAt:s.at};
+      note=`Lịch trực: ${asking==='restore'?'khôi phục':'tạo'} tự động Tuần ${week} (${p.nTo} trừ điểm tổ, ${p.nLop} trừ điểm lớp, chế độ: ${p.bigBy==='lop'?'Tổng vệ sinh T5 - Lớp≥5':p.bigBy==='to'?'Tổng vệ sinh T5 - Tổ≥5':'Thường'}, Hạng: Tổ ${c.rank.join('>')})`;
+    }else{
+      const st=JSON.parse(plan.json),days=edit.map(l=>l.map(e=>({...e,who:e.who.trim(),job:e.job.trim(),kind:e.kind||(isTeam(e.who)?'Lịch tổ':'Thêm tay')}))),all=days.flatMap((l,i)=>l.map(e=>({...e,i})));
+      if(all.some(e=>!e.who||!e.job))return say('Có dòng thiếu tên hoặc công việc');
+      if(new Set(all.map(e=>e.i+'|'+norm(e.who)+'|'+norm(e.job)+'|'+e.kind)).size<all.length)return say('Có nhiệm vụ bị ghi trùng y hệt trong cùng ngày');
+      const warn=new Set();
+      recomputeManualWarns(days).forEach(w=>warn.add(w));
+      const c=check(sc,vi);
+      if(!c.err)for(const p of[...c.to,...c.lop])if(!all.some(e=>norm(e.who)===norm(p.label)))warn.add(p.label+' chưa có lịch');
+      if(warn.size&&!d.sure){d.sure=1;b.textContent='⚠️ Bấm lần nữa để vẫn lưu';return say([...warn].join('; '))}
+      const flat=x=>x.flatMap((l,i)=>l.map(e=>`T${i+2} ${e.who}: ${e.job}`)),a=flat(st.days),n=flat(days),rm=a.filter(x=>!n.includes(x)),ad=n.filter(x=>!a.includes(x));
+      if(!rm.length&&!ad.length){edit=null;return render()}
+      data={json:JSON.stringify({...st,days,warn:recomputeManualWarns(days)}),manual:true};
+      note=`Lịch trực sửa tay Tuần ${week}. Bỏ: ${rm.join('; ')||'không'}. Thêm: ${ad.join('; ')||'không'}`;
+    }
+    b.disabled=true;
+    try{await savePlan(data,note);asking='';askSig='';edit=null;say('Đã lưu lịch trực lên hệ thống')}
+    catch(x){b.disabled=false;return say(planFailMsg(x))}
+  }else return;
+  render();
+}
+function onEdit(e){
+  const x=e.target,k=x.dataset.k;
+  if(!k||!edit)return;
+  const i=+x.dataset.e;
+  if(k==='day'){if(e.type!=='change')return;const[it]=edit[openDay].splice(i,1);openDay=+x.value;edit[openDay].push(it);render()}
+  else{edit[openDay][i][k]=x.value;if(k==='who'&&isTeam(x.value))edit[openDay][i].kind='Lịch tổ'}
+}
+const quiet=e=>{if(e.code!=='permission-denied')fail(e)},stop=()=>{[...subs,...dsubs].forEach(u=>u());subs=[];dsubs=[]};
+const seen=t=>pub||admin||myTeam===t,canEdit=t=>week<=cur&&(admin||(myTeam===t&&!pub));
+function listenData(){dsubs.forEach(u=>u());dsubs=[];const S=sc={},V=vi={},G=got={};
+T.filter(seen).forEach(t=>dsubs.push(W().collection('scores').doc(String(t)).onSnapshot(s=>{S[t]=s.data();G['s'+t]=1;paint()},quiet),W().collection('violations').doc(String(t)).onSnapshot(s=>{V[t]=s.data();G['v'+t]=1;paint()},quiet)))}
+function listen(){stop();sc=vi=du=null;logs=[];form=null;photoBusy=false;pub=false;
+subs=[W().collection('meta').doc('status').onSnapshot(s=>{pub=!!s.data()?.published;listenData();paint()},fail),W().collection('duty').onSnapshot(s=>{du=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));paint()},fail)];
+plan=null;asking='';askSig='';edit=null;subs.push(W().collection('meta').doc('plan').onSnapshot(s=>{plan=s.data();paint()},fail));
+if(admin)subs.push(W().collection('log').orderBy('at','desc').limit(50).onSnapshot(s=>{logs=s.docs.map(d=>d.data());paint()},quiet),db.doc('config/leaders').onSnapshot(s=>{leaders=s.data()||{};paint()},quiet))}
+const rows=()=>TASKS.map((n,r)=>[0,...DAYS].map((_,c)=>du?.main?.cells?.[r+'_'+c]??(c?'':n)));
+const vtext=x=>`${x.what} (${x.name}, Tổ ${x.team})${isLop(x)?' - Trừ điểm lớp':''}`;
+const list=v=>v.length?'<ol>'+v.map(x=>`<li>${esc(vtext(x))}</li>`).join('')+'</ol>':'<p>Không có vi phạm</p>';
+function card(t,r,v,edit){if(!seen(t))return `<section class="card t${t}"><h2>Tổ ${t}</h2><p>🔒 Điểm chưa được công bố</p></section>`;const ph=safeImg(r?.photo),img=ph?`<div class="photo-card"><b>📷 Ảnh tổng điểm Tổ ${t}</b><button type="button" class="img-btn" data-zoom="${edit?t:'form'}" aria-label="Xem phóng to ảnh tổng điểm Tổ ${t}"><img class="score-img" src="${ph}" alt="Ảnh tổng điểm Tổ ${t}"></button><span class="mute">Chạm ảnh để phóng to hoặc tải về</span></div>`:'';return `<section class="card t${t}"><h2>Tổ ${t}</h2><div class="score">Tổng: ${r?esc(r.total):'—'}</div><div>Trung bình: ${r?esc(r.avg):'—'}</div>${!r?'<p class="mute">Chưa gửi</p>':v?'<b>Vi phạm</b>'+list(v):'<p class="mute">Đang tải…</p>'}${img}${r?.byName?`<p class="mute">Sửa lần cuối: ${when(r)}</p>`:''}${edit&&canEdit(t)?`<button data-edit="${t}">${r?'✏️ Sửa điểm':'✍️ Nhập điểm'}</button>`:''}</section>`}
+function cards(){if(!sc)return '<p class="card">Đang tải dữ liệu…</p>';const l=T.filter(t=>sc[t]).sort((a,b)=>num(sc[b])-num(sc[a]));
+return (admin?`<div class="card"><h2>${pub?'👁️ Mọi người đang xem được':'🔒 Đang ẩn với mọi người'}</h2><button id="pub" class="main">${pub?'Ẩn lại':'Mở quyền xem tuần '+week}</button>${week!==cur?`<p></p><button id="setcur">Đặt tuần ${week} làm tuần hiện tại</button>`:''}</div>`:'')+(pub||admin?`<div class="card"><h2>🏆 Xếp hạng tuần ${week}</h2>${l.length?`<table><tr><th>Hạng</th><th>Tổ</th><th>Tổng</th></tr>${l.map(t=>`<tr><td>${1+l.filter(u=>num(sc[u])>num(sc[t])).length}</td><td>Tổ ${t}</td><td>${esc(sc[t].total)}</td></tr>`).join('')}</table>`:'<p class="mute">Chưa tổ nào gửi điểm</p>'}</div>`:'')+`<div class="grid">${T.map(t=>card(t,sc[t],vi&&(vi[t]?.v||[]),1)).join('')}</div>`+(admin?`<div class="card"><h2>🕘 Lịch sử chỉnh sửa</h2>${logs.length?logs.slice(0,15).map(x=>`<p><span class="mute">${when(x)}</span><br>${esc(x.t)}</p>`).join(''):'<p class="mute">Chưa có thay đổi</p>'}</div>`:'')}
+function duty(){
+  if(!du)return '<p class="card">Đang tải lịch trực…</p>';
+  const st=plan?.json?JSON.parse(plan.json):null;
+  if(st?.days){
+    const jobList=orderedJobs(st);
+    const legend=`<div class="legend"><span class="tag tag-team">👥 Lịch tổ</span><span class="tag tag-to">🟠 Vi phạm trừ điểm tổ</span><span class="tag tag-lop">🔴 Vi phạm trừ điểm lớp</span></div>`;
+    const cell=(job,d)=>{
+      const entries=st.days[d].filter(e=>e.job===job);
+      if(admin){
+        const names=entries.map(e=>e.who).join('\n');
+        const mini=entries.length?`<div class="chip-mini">${entries.map(e=>{const k=kindOf(e);return`<span class="tag ${kindTag(k)}">${kindIcon(k)} ${esc(kindLabel(k))}</span>`}).join('')}</div>`:'';
+        return `<textarea data-pday="${d}" data-pjob="${esc(job)}" aria-label="${esc(job)} - Thứ ${d+2}" rows="2" placeholder="Trống">${esc(names)}</textarea>${mini}`;
+      }
+      if(!entries.length)return '<div class="duty-empty">—</div>';
+      return `<div class="chip-list">${entries.map(e=>{const k=kindOf(e);return`<span class="tag ${kindTag(k)}">${kindIcon(k)} ${esc(e.who)}</span>`}).join('')}</div>`;
+    };
+    return `<div class="card"><h2>🧹 BẢNG LỊCH TRỰC NHẬT · TUẦN ${week}</h2>`+
+      `<p class="mute">${admin?'Chạm trực tiếp vào ô để thêm/sửa/xóa tên (mỗi người một dòng).':'Lịch phân công chính thức của Tuần '+week+'.'} Vuốt ngang bảng để xem đủ Thứ 2 → Thứ 7.`+
+      `${plan?.at?'<br>Cập nhật gần nhất: '+when(plan):''}</p>`+legend+
+      `<div class="scroll"><table class="duty"><tr><th>Nhiệm vụ</th>${DAYS.map(d=>`<td><b>Thứ ${d}</b></td>`).join('')}</tr>`+
+      jobList.map(job=>`<tr><th>${esc(job)}</th>${DAYS.map((d,i)=>`<td>${cell(job,i)}</td>`).join('')}</tr>`).join('')+
+      `<tr class="fixed-task-row"><th>Chăm sóc cây Tết</th>${TET_PLANTS.map(x=>`<td>${x}</td>`).join('')}</tr></table></div>`+
+      `<details class="day-details"><summary>📱 Xem dạng danh sách từng ngày (tách tổ & vi phạm)</summary>${dayList(st.days)}</details>`+
+      `<details class="day-details"><summary>📊 Thống kê số ngày trực của học sinh vi phạm</summary>${statsListHtml(st.days)}</details>`+
+    `</div>`;
+  }
+  const cell=(v,r,c)=>admin?`<input data-r="${r}" data-c="${c}" aria-label="${c?'Thứ '+(c+1):'Nhiệm vụ'}" value="${esc(v)}">`:esc(v);
+  return `<div class="card"><h2>🧹 Lịch trực nhật tuần ${week}</h2><p class="mute">${admin?'Chạm vào ô để sửa, tự lưu.':'Chỉ quản lý được chỉnh sửa lịch trực.'} Vuốt ngang để xem đủ ngày.${du.main?.byName?'<br>Sửa lần cuối: '+when(du.main):''}</p><div class="scroll"><table class="duty"><tr><th>Nhiệm vụ</th>${DAYS.map(d=>`<td><b>Thứ ${d}</b></td>`).join('')}</tr>${rows().map((x,r)=>`<tr><th>${cell(x[0],r,0)}</th>${x.slice(1).map((v,i)=>`<td>${cell(v,r,i+1)}</td>`).join('')}</tr>`).join('')}<tr class="fixed-task-row"><th>Chăm sóc cây Tết</th>${TET_PLANTS.map(x=>`<td>${x}</td>`).join('')}</tr></table></div></div>`;
+}
+function formHtml(){if(!admin)team=myTeam;if(!canEdit(team))return `<p class="card">${week>cur?'Tuần này chưa bắt đầu.':'Điểm đã công bố, chỉ người quản lý sửa được.'}</p>`;if(!got['s'+team]||!got['v'+team])return '<p class="card">Đang tải…</p>';
+if(!form){const r=sc[team];form={rev:r?.rev||0,total:r?r.total:'',avg:r?r.avg:'',photo:safeImg(r?.photo),photoName:r?.photoName||'',v:JSON.parse(JSON.stringify(vi[team]?.v||[]))}}
+const opt=(s)=>T.map(t=>`<option value="${t}" ${s==t?'selected':''}>Tổ ${t}</option>`).join('');
+const ph=safeImg(form.photo),photoBox=`<label for="photoFile">📷 Ảnh tổng điểm Tổ ${team} (tùy chọn)</label><div class="photo-box"><input id="photoFile" type="file" accept="image/*" aria-label="Tải ảnh tổng điểm Tổ ${team}" ${photoBusy?'disabled':''}><p class="mute" style="margin:6px 0 0">${photoBusy?'⏳ Đang nén ảnh, chờ chút nha…':ph?`Đã đính kèm ảnh (~${photoKb(ph)} KB). Chọn file mới để thay thế.`:'Chọn ảnh từ thư viện hoặc chụp trực tiếp. Web sẽ tự nén gọn để lưu nhanh.'}</p>${ph?`<button type="button" class="img-btn" data-zoom="form" aria-label="Xem phóng to ảnh đã chọn"><img class="score-img" src="${ph}" alt="Ảnh tổng điểm Tổ ${team} đã chọn"></button><div class="photo-actions"><button type="button" data-zoom="form">🔍 Phóng to</button><button type="button" id="rmPhoto" class="btn-bad">🗑️ Xóa ảnh</button></div>`:''}</div>`;
+return `<div class="card"><label>Tổ<select id="team" ${admin?'':'disabled'}>${opt(team)}</select></label><label>Tổng điểm<input id="total" maxlength="15" placeholder="+144" value="${esc(form.total)}"></label><label>Điểm trung bình<input id="avg" maxlength="15" inputmode="decimal" placeholder="12" value="${esc(form.avg)}"></label>${photoBox}<label>Vi phạm (để trống nếu không có)</label>${form.v.map((x,i)=>`<div class="card"><input data-i="${i}" data-f="name" placeholder="Tên học sinh" value="${esc(x.name)}"><select data-i="${i}" data-f="team"><option value="">Học sinh thuộc tổ nào?</option>${opt(x.team)}</select><input data-i="${i}" data-f="what" placeholder="Nội dung vi phạm" value="${esc(x.what)}"><label><input type="checkbox" style="width:auto;min-height:0" data-i="${i}" data-f="lop" ${x.lop?'checked':''}> Trừ điểm lớp</label><button data-del="${i}">Xóa dòng này</button></div>`).join('')}<button id="add">+ Thêm vi phạm</button><p></p><button id="preview" class="main">Xem trước</button><div id="pv"></div></div>`}
+const loginHtml=()=>user?`<div class="card"><p>${esc(user.email)}</p><p>${admin?'👑 Bạn là người quản lý (toàn quyền)':myTeam?'✍️ Bạn là tổ trưởng tổ '+myTeam:'Tài khoản này chỉ có quyền xem. Muốn nhập điểm, nhờ người quản lý thêm email vào danh sách tổ trưởng.'}</p><p></p><button id="out">Đăng xuất</button></div>`+(admin?`<div class="card"><h2>Gmail của 4 tổ trưởng</h2>${T.map(t=>`<label>Tổ ${t}<input id="l${t}" type="email" value="${esc(leaders['t'+t])}"></label>`).join('')}<p></p><button id="saveL" class="main">Lưu danh sách tổ trưởng</button></div><div class="card"><h2>👑 Quản lý website (toàn quyền)</h2><ul>${ADMINS.map(e=>`<li>${esc(e)}</li>`).join('')}</ul><p class="mute">Cả 2 tài khoản đều có toàn quyền quản trị website (đổi tổ trưởng, chấm điểm, trực nhật, công bố và xem nhật ký).</p></div>`:''):'<div class="card"><h2>Đăng nhập bằng Email</h2><p class="mute">Dùng được mọi nơi (Zalo, Messenger, Chrome, Safari)</p><label>Email<input id="em" type="email"></label><label>Mật khẩu (từ 6 ký tự)<input id="pw" type="password"></label><p></p><button id="in" class="main">Đăng nhập</button><p></p><button id="up">Tạo tài khoản mới</button><hr style="margin:16px 0;border:0;border-top:1px solid var(--line)"><button id="gg">Đăng nhập bằng Google</button><p class="mute" style="margin-top:6px">Chỉ dùng nút Google khi mở bằng Chrome hoặc Safari bên ngoài.</p></div>';
+function render(){if(!(admin||myTeam)&&tab==='form')tab='cards';$('#wk').textContent='Tuần '+week+(week===cur?' · Tuần hiện tại':week>cur?' · Chưa bắt đầu':' · Đã qua');$('#week').value=week;
+$('#tabs').innerHTML=[['cards','📋 Báo cáo'],...(admin||myTeam?[['form','✍️ Nhập']]:[]),['duty','🧹 Trực nhật'],['login',user?'👤 Tài khoản':'🔑 Đăng nhập']].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${n}</button>`).join('');
+$('#view').innerHTML=tab==='form'?formHtml():tab==='duty'?planHtml()+duty():tab==='login'?loginHtml():cards()}
+const setUser=async u=>{user=u;me=u||null;stop();admin=false;myTeam=0;
+if(me){const em=String(me.email||'').toLowerCase();admin=ADMINS.includes(em);const l=await db.doc('config/leaders').get().then(s=>s.data()||{},()=>({}));if(user!==u)return;myTeam=T.find(t=>String(l['t'+t]||'').toLowerCase()===em)||0}listen();render()};
+function go(w){picked=true;week=Math.min(40,Math.max(16,w));listen();render()}
+for(let w=16;w<=40;w++)$('#week').add(new Option('Tuần '+w,w));
+$('#week').onchange=e=>go(+e.target.value);$('#prev').onclick=()=>go(week-1);$('#next').onclick=()=>go(week+1);
+$('#view').oninput=e=>{const x=e.target;if(x.dataset.f)form.v[x.dataset.i][x.dataset.f]=x.type==='checkbox'?x.checked:x.value;else if(x.id==='total'||x.id==='avg')form[x.id]=x.value;if(form&&$('#pv'))$('#pv').innerHTML=''};
+$('#view').onchange=async e=>{const x=e.target;if(x.id==='team'){team=+x.value;form=null;photoBusy=false;render()}
+if(x.id==='photoFile'){const f=x.files?.[0];x.value='';if(!f||!form||photoBusy)return;const target=form,tTeam=team;photoBusy=true;render();try{const res=await compressPhoto(f);if(form!==target)return;target.photo=res.dataUrl;target.photoName=`to-${tTeam}-tuan-${week}.jpg`;say(`Đã nén ảnh xong (~${res.kb} KB). Nhớ bấm Xem trước → GỬI BÁO CÁO để lưu!`)}catch(err){if(form!==target)return;say(err.message==='badtype'?'Vui lòng chọn file hình ảnh (JPG, PNG, WebP...).':err.message==='toobig'?'Ảnh vẫn quá nặng sau khi nén. Hãy cắt gọn bảng điểm hoặc giảm độ phân giải rồi thử lại.':'Không đọc được ảnh này. Hãy thử chụp màn hình lại ảnh rồi tải lên (JPG/PNG).')}finally{if(form===target){photoBusy=false;render()}}return}
+if(x.dataset.pday!==undefined){if(!admin||!plan?.json)return say('Bạn không có quyền sửa lịch tự động');const d=+x.dataset.pday,job=x.dataset.pjob,st=JSON.parse(plan.json),old=st.days[d].filter(e=>e.job===job),prevText=old.map(e=>e.who).join('\n'),oldByWho=new Map();old.forEach(e=>{const k=norm(e.who);if(!oldByWho.has(k))oldByWho.set(k,[]);oldByWho.get(k).push(kindOf(e))});const names=x.value.split(/[\n,;]+/).map(v=>v.trim()).filter(Boolean);const nextEntries=names.map(who=>{const q=oldByWho.get(norm(who));const kind=q&&q.length?q.shift():(isTeam(who)?'Lịch tổ':'Chỉnh sửa thủ công');return{who,job,kind}});st.days[d]=st.days[d].filter(e=>e.job!==job).concat(nextEntries);const data={json:JSON.stringify({...st,warn:recomputeManualWarns(st.days)}),manual:true};base=plan.rev||0;try{await savePlan(data,`Lịch trực sửa trực tiếp trong bảng Tuần ${week}: Thứ ${d+2}, ${job}`);say('Đã lưu ô lịch trực')}catch(err){x.value=prevText;say(planFailMsg(err))}}
+if(x.dataset.r!==undefined){if(!admin)return say('Chỉ quản lý được chỉnh sửa lịch trực');const{r,c}=x.dataset,b=db.batch();b.set(W().collection('duty').doc('main'),{cells:{[r+'_'+c]:x.value},...stamp()},{merge:true});b.set(W().collection('log').doc(),{t:`Trực nhật, ${c>0?'Thứ '+(+c+1)+', '+rows()[r][0]:'tên nhiệm vụ'}: ${x.value||'(xóa)'}`,...stamp()});b.commit().then(()=>say('Đã lưu lịch trực'),fail)}};
+document.body.addEventListener('click',async e=>{if(e.target.id==='imgModal'||e.target.closest('#closeImg')){closeImg();return}const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.tab){tab=d.tab;form=null;photoBusy=false;render()}
+if(d.edit){team=+d.edit;tab='form';form=null;photoBusy=false;render()}
+if(d.zoom){const isForm=d.zoom==='form',zTeam=isForm?team:+d.zoom,src=safeImg(isForm?form?.photo:sc?.[zTeam]?.photo);if(src)openImg(src,`Ảnh tổng điểm Tổ ${zTeam} · Tuần ${week}`,`tong-diem-to-${zTeam}-tuan-${week}.jpg`);return}
+if(b.id==='rmPhoto'&&form){if(photoBusy)return say('Đang nén ảnh, chờ chút nha');form.photo='';form.photoName='';render();return}
+if(b.id==='add'){form.v.push({name:'',team:'',what:''});render()}
+if(d.del!==undefined){form.v.splice(d.del,1);render()}
+if(b.id==='preview'){if(photoBusy)return say('Đang nén ảnh, chờ xong rồi bấm Xem trước nha');if(!form.total.trim()||!form.avg.trim())return say('Hãy nhập tổng điểm và điểm trung bình');if(form.v.some(x=>!x.name.trim()||!x.team||!x.what.trim()))return say('Mỗi vi phạm cần đủ tên, tổ và nội dung');$('#pv').innerHTML=card(team,{total:form.total,avg:form.avg,photo:form.photo,photoName:form.photoName},form.v)+'<button class="main" id="send">GỬI BÁO CÁO</button>'}
+if(b.id==='send'){if(photoBusy)return say('Đang nén ảnh, chờ xong rồi gửi nha');if(!navigator.onLine)return say('Mất mạng, chưa gửi được');
+if((sc[team]?.rev||0)!==form.rev){form=null;render();return say('Có người vừa sửa tổ này. Đã tải bản mới, bạn kiểm tra rồi sửa lại.')}
+b.disabled=true;say('Đang gửi…');const n=db.batch(),id=String(team),ph=safeImg(form.photo);
+n.set(W().collection('scores').doc(id),{total:form.total,avg:form.avg,photo:ph,photoName:ph?(form.photoName||`to-${team}-tuan-${week}.jpg`):'',rev:form.rev+1,...stamp()});n.set(W().collection('violations').doc(id),{v:form.v,...stamp()});
+n.set(W().collection('log').doc(),{t:`Tổ ${team}: Tổng ${form.total}, TB ${form.avg}. Ảnh: ${ph?'có':'không'}. ${form.v.length?'Vi phạm: '+form.v.map(vtext).join('; '):'Không có vi phạm'}`.slice(0,3900),...stamp()});
+try{await n.commit();tab='cards';form=null;photoBusy=false;render();say(pub?'Đã lưu':'Đã gửi. Điểm đang ẩn cho đến khi công bố')}catch(x){b.disabled=false;if(String(x.message||'').toLowerCase().includes('exceeds'))say('Ảnh quá nặng chưa lưu được, hãy xóa hoặc chọn ảnh gọn hơn.');else fail(x)}}
+if(b.id==='pub'){if(!pub&&!d.sure){d.sure=1;b.textContent='Bấm lần nữa để công bố';return}W().collection('meta').doc('status').set({published:!pub,...stamp()}).catch(fail)}
+if(b.id==='saveL'){if(!admin)return say('Chỉ quản lý được thay đổi Gmail tổ trưởng');const o={};T.forEach(t=>o['t'+t]=$('#l'+t).value.trim().toLowerCase());db.doc('config/leaders').set(o).then(()=>say('Đã lưu tổ trưởng'),fail)}
+await planClick(b);
+if(b.id==='setcur')db.doc('config/app').set({current:week,...stamp()}).catch(fail);
+if(b.id==='gg')auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(x=>say(x.code==='auth/unauthorized-domain'?'Chưa thêm tên miền web vào Firebase':'Chưa đăng nhập được. Hãy mở web bằng Chrome hoặc Safari.'));
+if(b.id==='in'||b.id==='up'){const em=$('#em').value.trim(),pw=$('#pw').value;(b.id==='in'?auth.signInWithEmailAndPassword(em,pw):auth.createUserWithEmailAndPassword(em,pw)).catch(()=>say(b.id==='in'?'Sai email hoặc mật khẩu':'Không tạo được: kiểm tra email, mật khẩu, hoặc email đã có tài khoản.'))}
+if(b.id==='resend')auth.currentUser.sendEmailVerification().then(()=>say('Đã gửi email'),()=>say('Đợi một lát rồi thử lại'));
+if(b.id==='ver'){await auth.currentUser.reload();await auth.currentUser.getIdToken(true);setUser(auth.currentUser);if(!me)say('Chưa thấy xác nhận')}
+if(b.id==='out')auth.signOut()});
+$('#view').addEventListener('input',onEdit);$('#view').addEventListener('change',onEdit);
+db.doc('config/app').onSnapshot(s=>{cur=s.exists?s.data().current:16;if(!picked&&week!==cur){week=cur;listen()}paint()},fail);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#imgModal').hidden)closeImg()});
+auth.onAuthStateChanged(setUser);listen();render();
+</script></body></html>

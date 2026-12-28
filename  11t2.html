@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="vi"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>TỔNG ĐIỂM TỔ LỚP 11T2</title>
+<meta name="claude:search" content="Bản chạy thử web quản lý thi đua 4 tổ lớp 11T2 theo tuần. Xem thẻ điểm, nhập báo cáo vi phạm, duyệt và khóa báo cáo.">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#eef3f0;--card:#fff;--ink:#14261f;--mute:#53675e;--board:#1f5c46;--on:#fff;--chalk:#ffd84d;--line:#cfdcd5;--bad:#b3362b;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){color-scheme:dark;--bg:#0f1a16;--card:#182721;--ink:#e8f1ec;--mute:#9db3a9;--board:#2a7359;--line:#2f463c;--bad:#ff8a7d}}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0f1a16;--card:#182721;--ink:#e8f1ec;--mute:#9db3a9;--board:#2a7359;--line:#2f463c;--bad:#ff8a7d}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Be Vietnam Pro",system-ui,sans-serif}
+header{background:var(--board);color:var(--on);padding:18px 16px;border-bottom:5px solid var(--chalk)}
+h1{margin:0;font-size:1.35rem;font-weight:800}main{max-width:900px;margin:auto;padding:14px}
+input,select,textarea,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:11px;width:100%;min-height:46px}
+button{font-weight:600;cursor:pointer}button.main{background:var(--board);color:var(--on);border:0}button[aria-pressed=true]{background:var(--chalk);color:#14261f}
+.row{display:flex;gap:8px;margin:8px 0}.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:4px}
+h2{margin:0 0 6px;font-size:1.15rem}.score{font-size:2rem;font-weight:800}ol{padding-left:20px;margin:6px 0}
+.mute{color:var(--mute);font-size:.9rem}.warn{border-left:5px solid var(--chalk);padding:8px 12px;background:var(--card);font-size:.9rem}
+label{display:block;margin-top:12px;font-weight:600}.bad{color:var(--bad)}img{max-width:100%;border-radius:10px}
+#msg{position:sticky;bottom:env(safe-area-inset-bottom,0);background:var(--chalk);color:#14261f;padding:12px;text-align:center;font-weight:600}#msg:empty{display:none}
+
+/* giao diện mới: bảng xanh, phấn vàng, mỗi tổ một màu */
+header{padding:22px 16px 20px;border-radius:0 0 24px 24px;text-align:center;box-shadow:inset 0 0 40px #0004}
+h1{font-size:1.45rem;text-wrap:balance}#wk{display:inline-block;margin-top:8px;padding:3px 14px;border-radius:99px;background:var(--chalk);color:#14261f;font-weight:600;font-size:.9rem}
+main{padding-bottom:96px}.warn{border-radius:10px}
+.card{border-radius:18px;margin-bottom:8px}.t1{--c:#2f80c9}.t2{--c:#d1568a}.t3{--c:#d98a1f}.t4{--c:#7b5cc4}
+section.card{border-top:7px solid var(--c)}section.card h2{color:var(--c)}
+.score{font-size:2.3rem;font-variant-numeric:tabular-nums;line-height:1.2}
+.badge{display:inline-block;margin:10px 0 4px;padding:4px 12px;border-radius:99px;font-weight:600;font-size:.88rem;background:var(--s,#8884);color:#14261f}
+ol li{margin-bottom:6px}
+#tabs{position:fixed;left:0;right:0;bottom:0;margin:0;padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));background:var(--card);border-top:1px solid var(--line);z-index:5;justify-content:center}
+#tabs button{max-width:200px;border-radius:99px}
+#msg{position:fixed;left:12px;right:12px;bottom:calc(76px + env(safe-area-inset-bottom,0px));border-radius:12px;z-index:6}
+.bar{display:grid;grid-template-columns:44px 1fr 56px;gap:8px;align-items:center;margin:8px 0}.bar i{display:block;height:14px;border-radius:99px;background:var(--c)}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{border:1px solid var(--line);padding:6px;text-align:left}td input{min-width:96px}.duty th:first-child{position:sticky;left:0;background:var(--card);min-width:110px;max-width:130px}.duty th:first-child input{min-width:0;font-weight:600;padding:6px}#tabs button{font-size:.85rem;padding:8px 4px}
+button:active{transform:scale(.97)}:focus-visible{outline:3px solid var(--chalk);outline-offset:2px}
+</style></head><body>
+<header><h1>TỔNG ĐIỂM TỔ LỚP 11T2</h1><div id="wk"></div></header>
+<main>
+<div class="row"><button id="prev" aria-label="Tuần trước" style="width:52px">‹</button><select id="week" aria-label="Chọn tuần"></select><button id="next" aria-label="Tuần sau" style="width:52px">›</button></div>
+<div class="row" id="tabs"></div><div id="view"></div>
+</main><div id="msg" role="status"></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+firebase.initializeApp({apiKey:"AIzaSyAsD65V4v8Weyku6RE0L7IYxOdHl0pGojU",authDomain:"thi-dua-11t2.firebaseapp.com",projectId:"thi-dua-11t2",storageBucket:"thi-dua-11t2.firebasestorage.app",messagingSenderId:"718585919921",appId:"1:718585919921:web:651bd6ef70d8ae31b62590"});
+const auth=firebase.auth(),db=firebase.firestore(),$=s=>document.querySelector(s),T=[1,2,3,4],DAYS=[2,3,4,5,6,7];
+const TASKS=['Trực nhật ở lớp','Lau cửa sổ','Lau bảng (sạch)','Chăm sóc hoa Tết'];
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cur=16,week=16,tab='cards',user=null,me=null,team=1,form=null,sc=null,vi=null,du=null,logs=[],subs=[],picked=false,admin=false,myTeam=0,pub=false,leaders={},dsubs=[],got={};
+const say=m=>{$('#msg').textContent=m;setTimeout(()=>$('#msg').textContent='',6000)};
+const fail=e=>say(e.code==='permission-denied'?'Chưa lưu được: có thể ai đó vừa sửa trước bạn, hoặc quy tắc Firebase chưa xuất bản.':'Lỗi: '+e.message);
+const W=()=>db.collection('weeks').doc(String(week)),num=r=>parseFloat(String(r.total).replace(',','.'))||0;
+const stamp=()=>({byName:me.displayName||me.email.split('@')[0],at:firebase.firestore.FieldValue.serverTimestamp()});
+const when=r=>esc(r.byName)+' · '+(r.at?r.at.toDate().toLocaleString('vi-VN',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'}):'vừa xong');
+const paint=()=>{if(tab==='login'||(tab==='form'&&form)||document.activeElement?.dataset.r!==undefined)return;render()};
+const quiet=e=>{if(e.code!=='permission-denied')fail(e)},stop=()=>{[...subs,...dsubs].forEach(u=>u());subs=[];dsubs=[]};
+const seen=t=>pub||admin||myTeam===t,canEdit=t=>week<=cur&&(admin||(myTeam===t&&!pub));
+function listenData(){dsubs.forEach(u=>u());dsubs=[];const S=sc={},V=vi={},G=got={};
+T.filter(seen).forEach(t=>dsubs.push(W().collection('scores').doc(String(t)).onSnapshot(s=>{S[t]=s.data();G['s'+t]=1;paint()},quiet),W().collection('violations').doc(String(t)).onSnapshot(s=>{V[t]=s.data();G['v'+t]=1;paint()},quiet)))}
+function listen(){stop();sc=vi=du=null;logs=[];form=null;pub=false;
+subs=[W().collection('meta').doc('status').onSnapshot(s=>{pub=!!s.data()?.published;listenData();paint()},fail),W().collection('duty').onSnapshot(s=>{du=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));paint()},fail)];
+if(admin)subs.push(W().collection('log').orderBy('at','desc').limit(15).onSnapshot(s=>{logs=s.docs.map(d=>d.data());paint()},quiet),db.doc('config/leaders').onSnapshot(s=>{leaders=s.data()||{};paint()},quiet))}
+const rows=()=>TASKS.map((n,r)=>[0,...DAYS].map((_,c)=>du?.main?.cells?.[r+'_'+c]??(c?'':n)));
+const vtext=x=>`${x.what} (${x.name}, Tổ ${x.team})`;
+const list=v=>v.length?'<ol>'+v.map(x=>`<li>${esc(vtext(x))}</li>`).join('')+'</ol>':'<p>Không có vi phạm</p>';
+function card(t,r,v,edit){if(!seen(t))return `<section class="card t${t}"><h2>Tổ ${t}</h2><p>🔒 Điểm chưa được công bố</p></section>`;return `<section class="card t${t}"><h2>Tổ ${t}</h2><div class="score">Tổng: ${r?esc(r.total):'—'}</div><div>Trung bình: ${r?esc(r.avg):'—'}</div>${!r?'<p class="mute">Chưa gửi</p>':v?'<b>Vi phạm</b>'+list(v):'<p class="mute">Đang tải…</p>'}${r?.byName?`<p class="mute">Sửa lần cuối: ${when(r)}</p>`:''}${edit&&canEdit(t)?`<button data-edit="${t}">${r?'✏️ Sửa điểm':'✍️ Nhập điểm'}</button>`:''}</section>`}
+function cards(){if(!sc)return '<p class="card">Đang tải dữ liệu…</p>';const l=T.filter(t=>sc[t]).sort((a,b)=>num(sc[b])-num(sc[a]));
+return (admin?`<div class="card"><h2>${pub?'👁️ Mọi người đang xem được':'🔒 Đang ẩn với mọi người'}</h2><button id="pub" class="main">${pub?'Ẩn lại':'Mở quyền xem tuần '+week}</button>${week!==cur?`<p></p><button id="setcur">Đặt tuần ${week} làm tuần hiện tại</button>`:''}</div>`:'')+(pub||admin?`<div class="card"><h2>🏆 Xếp hạng tuần ${week}</h2>${l.length?`<table><tr><th>Hạng</th><th>Tổ</th><th>Tổng</th></tr>${l.map(t=>`<tr><td>${1+l.filter(u=>num(sc[u])>num(sc[t])).length}</td><td>Tổ ${t}</td><td>${esc(sc[t].total)}</td></tr>`).join('')}</table>`:'<p class="mute">Chưa tổ nào gửi điểm</p>'}</div>`:'')+`<div class="grid">${T.map(t=>card(t,sc[t],vi&&(vi[t]?.v||[]),1)).join('')}</div>`+(admin?`<div class="card"><h2>🕘 Lịch sử chỉnh sửa</h2>${logs.length?logs.map(x=>`<p><span class="mute">${when(x)}</span><br>${esc(x.t)}</p>`).join(''):'<p class="mute">Chưa có thay đổi</p>'}</div>`:'')}
+function duty(){if(!du)return '<p class="card">Đang tải lịch trực…</p>';const cell=(v,r,c)=>me?`<input data-r="${r}" data-c="${c}" aria-label="${c?'Thứ '+(c+1):'Nhiệm vụ'}" value="${esc(v)}">`:esc(v);
+return `<div class="card"><h2>🧹 Lịch trực nhật tuần ${week}</h2><p class="mute">${me?'Chạm vào ô để sửa, tự lưu.':'Đăng nhập để sửa.'} Vuốt ngang để xem đủ ngày.${du.main?.byName?'<br>Sửa lần cuối: '+when(du.main):''}</p><div class="scroll"><table class="duty"><tr><th>Nhiệm vụ</th>${DAYS.map(d=>`<td><b>Thứ ${d}</b></td>`).join('')}</tr>${rows().map((x,r)=>`<tr><th>${cell(x[0],r,0)}</th>${x.slice(1).map((v,i)=>`<td>${cell(v,r,i+1)}</td>`).join('')}</tr>`).join('')}</table></div></div>`}
+function formHtml(){if(!admin)team=myTeam;if(!canEdit(team))return `<p class="card">${week>cur?'Tuần này chưa bắt đầu.':'Điểm đã công bố, chỉ người quản lý sửa được.'}</p>`;if(!got['s'+team]||!got['v'+team])return '<p class="card">Đang tải…</p>';
+if(!form){const r=sc[team];form={rev:r?.rev||0,total:r?r.total:'',avg:r?r.avg:'',v:JSON.parse(JSON.stringify(vi[team]?.v||[]))}}
+const opt=(s)=>T.map(t=>`<option value="${t}" ${s==t?'selected':''}>Tổ ${t}</option>`).join('');
+return `<div class="card"><label>Tổ<select id="team" ${admin?'':'disabled'}>${opt(team)}</select></label><label>Tổng điểm<input id="total" maxlength="15" placeholder="+144" value="${esc(form.total)}"></label><label>Điểm trung bình<input id="avg" maxlength="15" inputmode="decimal" placeholder="12" value="${esc(form.avg)}"></label><label>Vi phạm (để trống nếu không có)</label>${form.v.map((x,i)=>`<div class="card"><input data-i="${i}" data-f="name" placeholder="Tên học sinh" value="${esc(x.name)}"><select data-i="${i}" data-f="team"><option value="">Học sinh thuộc tổ nào?</option>${opt(x.team)}</select><input data-i="${i}" data-f="what" placeholder="Nội dung vi phạm" value="${esc(x.what)}"><button data-del="${i}">Xóa dòng này</button></div>`).join('')}<button id="add">+ Thêm vi phạm</button><p></p><button id="preview" class="main">Xem trước</button><div id="pv"></div></div>`}
+const loginHtml=()=>user?`<div class="card"><p>${esc(user.email)}</p>${me?`<p>${admin?'👑 Bạn là người quản lý':myTeam?'✍️ Bạn là tổ trưởng tổ '+myTeam:'Bạn sửa được lịch trực. Muốn nhập điểm, nhờ người quản lý thêm email này.'}</p>`:'<p>Mở email, bấm link xác nhận (xem cả Thư rác), rồi bấm nút dưới.</p><button id="ver" class="main">Tôi đã xác nhận</button><p></p><button id="resend">Gửi lại email</button>'}<p></p><button id="out">Đăng xuất</button></div>`+(admin?`<div class="card"><h2>Gmail của 4 tổ trưởng</h2>${T.map(t=>`<label>Tổ ${t}<input id="l${t}" type="email" value="${esc(leaders['t'+t])}"></label>`).join('')}<p></p><button id="saveL" class="main">Lưu danh sách</button></div>`:''):'<div class="card"><button id="gg" class="main">Đăng nhập bằng Google</button><p class="mute">Hoặc dùng email</p><label>Email<input id="em" type="email"></label><label>Mật khẩu (từ 6 ký tự)<input id="pw" type="password"></label><p></p><button id="in">Đăng nhập</button><p></p><button id="up">Tạo tài khoản mới</button></div>';
+function render(){if(!(admin||myTeam)&&tab==='form')tab='cards';$('#wk').textContent='Tuần '+week+(week===cur?' · Tuần hiện tại':week>cur?' · Chưa bắt đầu':' · Đã qua');$('#week').value=week;
+$('#tabs').innerHTML=[['cards','📋 Báo cáo'],...(admin||myTeam?[['form','✍️ Nhập']]:[]),['duty','🧹 Trực nhật'],['login',user?'👤 Tài khoản':'🔑 Đăng nhập']].map(([k,n])=>`<button data-tab="${k}" aria-pressed="${tab===k}">${n}</button>`).join('');
+$('#view').innerHTML=tab==='form'?formHtml():tab==='duty'?duty():tab==='login'?loginHtml():cards()}
+const setUser=async u=>{user=u;me=u&&u.emailVerified?u:null;stop();admin=false;myTeam=0;
+if(me){admin=await db.doc('config/admin').get().then(()=>true,()=>false);const l=await db.doc('config/leaders').get().then(s=>s.data()||{},()=>({}));myTeam=T.find(t=>l['t'+t]===me.email.toLowerCase())||0}listen();render()};
+function go(w){picked=true;week=Math.min(40,Math.max(16,w));listen();render()}
+for(let w=16;w<=40;w++)$('#week').add(new Option('Tuần '+w,w));
+$('#week').onchange=e=>go(+e.target.value);$('#prev').onclick=()=>go(week-1);$('#next').onclick=()=>go(week+1);
+$('#view').oninput=e=>{const x=e.target;if(x.dataset.f)form.v[x.dataset.i][x.dataset.f]=x.value;else if(x.id==='total'||x.id==='avg')form[x.id]=x.value;if(form&&$('#pv'))$('#pv').innerHTML=''};
+$('#view').onchange=e=>{const x=e.target;if(x.id==='team'){team=+x.value;form=null;render()}
+if(x.dataset.r!==undefined){const{r,c}=x.dataset,b=db.batch();b.set(W().collection('duty').doc('main'),{cells:{[r+'_'+c]:x.value},...stamp()},{merge:true});b.set(W().collection('log').doc(),{t:`Trực nhật, ${c>0?'Thứ '+(+c+1)+', '+rows()[r][0]:'tên nhiệm vụ'}: ${x.value||'(xóa)'}`,...stamp()});b.commit().then(()=>say('Đã lưu lịch trực'),fail)}};
+document.body.addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+if(d.tab){tab=d.tab;form=null;render()}
+if(d.edit){team=+d.edit;tab='form';form=null;render()}
+if(b.id==='add'){form.v.push({name:'',team:'',what:''});render()}
+if(d.del!==undefined){form.v.splice(d.del,1);render()}
+if(b.id==='preview'){if(!form.total.trim()||!form.avg.trim())return say('Hãy nhập tổng điểm và điểm trung bình');if(form.v.some(x=>!x.name.trim()||!x.team||!x.what.trim()))return say('Mỗi vi phạm cần đủ tên, tổ và nội dung');$('#pv').innerHTML=card(team,{total:form.total,avg:form.avg},form.v)+'<button class="main" id="send">GỬI BÁO CÁO</button>'}
+if(b.id==='send'){if(!navigator.onLine)return say('Mất mạng, chưa gửi được');
+if((sc[team]?.rev||0)!==form.rev){form=null;render();return say('Có người vừa sửa tổ này. Đã tải bản mới, bạn kiểm tra rồi sửa lại.')}
+b.disabled=true;say('Đang gửi…');const n=db.batch(),id=String(team);
+n.set(W().collection('scores').doc(id),{total:form.total,avg:form.avg,rev:form.rev+1,...stamp()});n.set(W().collection('violations').doc(id),{v:form.v,...stamp()});
+n.set(W().collection('log').doc(),{t:`Tổ ${team}: Tổng ${form.total}, TB ${form.avg}. ${form.v.length?'Vi phạm: '+form.v.map(vtext).join('; '):'Không có vi phạm'}`.slice(0,3900),...stamp()});
+try{await n.commit();tab='cards';form=null;render();say(pub?'Đã lưu':'Đã gửi. Điểm đang ẩn cho đến khi công bố')}catch(x){b.disabled=false;fail(x)}}
+if(b.id==='pub'){if(!pub&&!d.sure){d.sure=1;b.textContent='Bấm lần nữa để công bố';return}W().collection('meta').doc('status').set({published:!pub,...stamp()}).catch(fail)}
+if(b.id==='saveL'){const o={};T.forEach(t=>o['t'+t]=$('#l'+t).value.trim().toLowerCase());db.doc('config/leaders').set(o).then(()=>say('Đã lưu tổ trưởng'),fail)}
+if(b.id==='setcur')db.doc('config/app').set({current:week,...stamp()}).catch(fail);
+if(b.id==='gg')auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(x=>say(x.code==='auth/unauthorized-domain'?'Chưa thêm tên miền web vào Firebase':'Chưa đăng nhập được. Hãy mở web bằng Chrome hoặc Safari.'));
+if(b.id==='in'||b.id==='up'){const em=$('#em').value.trim(),pw=$('#pw').value;(b.id==='in'?auth.signInWithEmailAndPassword(em,pw):auth.createUserWithEmailAndPassword(em,pw).then(c=>c.user.sendEmailVerification())).catch(()=>say(b.id==='in'?'Sai email hoặc mật khẩu':'Không tạo được: kiểm tra email, mật khẩu, hoặc email đã có tài khoản.'))}
+if(b.id==='resend')auth.currentUser.sendEmailVerification().then(()=>say('Đã gửi email'),()=>say('Đợi một lát rồi thử lại'));
+if(b.id==='ver'){await auth.currentUser.reload();await auth.currentUser.getIdToken(true);setUser(auth.currentUser);if(!me)say('Chưa thấy xác nhận')}
+if(b.id==='out')auth.signOut()});
+db.doc('config/app').onSnapshot(s=>{cur=s.exists?s.data().current:16;if(!picked&&week!==cur){week=cur;listen()}paint()},fail);
+auth.onAuthStateChanged(setUser);listen();render();
+</script></body></html>
